@@ -1,0 +1,23 @@
+{
+  "_comment": "Illustrative environment settings. The app reads its environment, never this file. Supply hosted credentials separately.",
+  "hosted_example": {
+    "AI_PROVIDER": "hosted",
+    "AI_BASE_URL": "https://your-nutanix-enterprise-ai-endpoint.example.com/v1",
+    "AI_MODEL": "your-model-name",
+    "AI_API_KEY": "",
+    "AI_REQUEST_TIMEOUT": "60",
+    "AI_CA_BUNDLE": "",
+    "PORT": "5001"
+  },
+  "local_example": {
+    "AI_PROVIDER": "local",
+    "AI_BASE_URL": "http://localhost:11434/v1",
+    "AI_MODEL": "llama3.2:1b",
+    "AI_REQUEST_TIMEOUT": "120",
+    "PORT": "5002"
+  },
+  "mock_example": {
+    "AI_PROVIDER": "mock",
+    "PORT": "5000"
+  }
+}

@@ -1,0 +1,17 @@
+reference/
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+logs/
+results/
+dist/
+build/
+config.local.json
+*.zip

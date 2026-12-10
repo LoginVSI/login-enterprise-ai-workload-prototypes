@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Knowledge Worker — Research Prototype</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="page-header">
+  <h1>AI Knowledge Worker — Research Prototype</h1>
+  <div id="provider-banner" data-provider="{{ provider }}">
+    Provider: <strong>{{ provider }}</strong> &middot; Model: <strong>{{ model }}</strong>
+    &middot; Endpoint host: <strong>{{ base_url_host }}</strong>
+  </div>
+  {% if is_mock %}
+  <div id="mock-banner" role="alert">
+    MOCK MODE — responses are canned, not real AI inference. Do not use these timings as
+    AI performance results.
+  </div>
+  {% endif %}
+</header>
+
+<main>
+
+  {% if show_connection_test %}
+  <section id="card-connection" class="card">
+    <h2>Connection test</h2>
+    <button id="btn-test-connection" type="button">Test Connection</button>
+    <span id="status-test-connection" data-state="idle">Not tested</span>
+  </section>
+  {% endif %}
+
+  <section id="card-warm-up" class="card">
+    <h2>Warm-up (cold vs. warm start)</h2>
+    <p>Optional first call to the model, measured separately so a cold model load is not
+       counted against the timed activities below.</p>
+    <button id="btn-warm-up" type="button">Warm Up Model</button>
+    <span id="status-warm-up" data-state="idle">Idle</span>
+    <pre id="output-warm-up" class="output"></pre>
+  </section>
+
+  <section id="card-doc-summary" class="card">
+    <h2>Activity 1 — Document summary</h2>
+    <h3>Source document: Northwind Fulfillment Co. — Q3 2026 Operations Review</h3>
+    <pre id="doc-content" class="source-text">{{ doc_text }}</pre>
+
+    <label for="prompt-doc-summary">Prompt</label>
+    <span id="badge-doc-customized" class="badge" hidden>Customized</span>
+    <textarea id="prompt-doc-summary" rows="3" data-default="{{ default_doc_prompt }}">{{ default_doc_prompt }}</textarea>
+    <button id="btn-reset-doc-prompt" type="button">Reset to default</button>
+
+    <button id="btn-run-doc-summary" type="button">Run Summary</button>
+    <span id="status-doc-summary" data-state="idle">Idle</span>
+    <pre id="output-doc-summary" class="output"></pre>
+  </section>
+
+  <section id="card-csv-analysis" class="card">
+    <h2>Activity 2 — Spreadsheet analysis</h2>
+    <h3>Source data: Regional Sales (Jul–Sep 2026)</h3>
+    <table id="csv-table">
+      <thead>
+        <tr>
+          <th>Region</th><th>Month</th><th>Revenue (USD)</th><th>Units Shipped</th>
+          <th>On-Time Delivery %</th><th>Return Rate %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in csv_rows %}
+        <tr>
+          <td>{{ row.Region }}</td>
+          <td>{{ row.Month }}</td>
+          <td>{{ row.Revenue_USD }}</td>
+          <td>{{ row.UnitsShipped }}</td>
+          <td>{{ row.OnTimeDeliveryPct }}</td>
+          <td>{{ row.ReturnRatePct }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <label for="prompt-csv-analysis">Prompt</label>
+    <span id="badge-csv-customized" class="badge" hidden>Customized</span>
+    <textarea id="prompt-csv-analysis" rows="3" data-default="{{ default_csv_prompt }}">{{ default_csv_prompt }}</textarea>
+    <button id="btn-reset-csv-prompt" type="button">Reset to default</button>
+
+    <button id="btn-run-csv-analysis" type="button">Analyze Data</button>
+    <span id="status-csv-analysis" data-state="idle">Idle</span>
+    <pre id="output-csv-analysis" class="output"></pre>
+  </section>
+
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+body {
+  font-family: -apple-system, Segoe UI, Arial, sans-serif;
+  margin: 0;
+  padding: 0 1.5rem 3rem;
+  color: #1a1a1a;
+  background: #fafafa;
+}
+
+#page-header {
+  padding: 1rem 0;
+  border-bottom: 1px solid #ddd;
+}
+
+#mock-banner {
+  background: #fff3cd;
+  border: 1px solid #ffdf7e;
+  color: #7a5d00;
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+
+.source-text {
+  max-height: 260px;
+  overflow-y: auto;
+  background: #f4f4f4;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+}
+
+#csv-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+#csv-table th, #csv-table td {
+  border: 1px solid #ddd;
+  padding: 0.25rem 0.5rem;
+  text-align: right;
+}
+
+#csv-table th:first-child, #csv-table td:first-child,
+#csv-table th:nth-child(2), #csv-table td:nth-child(2) {
+  text-align: left;
+}
+
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.badge {
+  display: inline-block;
+  background: #0b63c5;
+  color: #fff;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  margin-left: 0.5rem;
+}
+
+button {
+  padding: 0.4rem 0.9rem;
+  margin: 0.5rem 0.5rem 0.5rem 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+[data-state="idle"] { color: #666; }
+[data-state="running"] { color: #0b63c5; font-weight: 600; }
+[data-state="done"] { color: #1a7f37; font-weight: 600; }
+[data-state="error"] { color: #c0392b; font-weight: 600; }
+
+.output {
+  margin-top: 0.5rem;
+  background: #f4f4f4;
+  padding: 0.75rem;
+  min-height: 1.5rem;
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+}
