@@ -18,6 +18,14 @@ Login Enterprise measures the performance of AI-enabled work. The experiment doe
 
 The script first sends a short warm-up request. It then asks for a summary of a [synthetic operations report](app/data/operations_report.md) and for trends, below-target delivery figures, and exceptions in a [synthetic regional sales table](app/data/regional_sales.csv). The app submits the default prompts with the corresponding source text and renders the complete, non-streaming response. The Engine confirms that the activity reached the completed state and records a native Login Enterprise timer. The sequence ends after the last response. It does not automate native Office apps or review and edit the generated text.
 
+## Quick start in 5 steps
+
+1. **Get the preview.** Download the ZIP and checksum from the [v0.1.1 research preview](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/tag/v0.1.1). [Verify and extract the ZIP](#1-obtain-the-prototype-on-the-target-desktop) on the Windows desktop or VM where the Login Enterprise test session will run.
+2. **Install dependencies on the Windows target.** Make sure Microsoft Edge and PowerShell are available and Python 3.11 or newer is on PATH. Open PowerShell in the extracted folder and run `.\scripts\setup.ps1`. Setup needs access to PyPI or your configured package mirror.
+3. **Start the app on that same target.** For [hosted inference](#hosted-inference), provide an OpenAI-compatible HTTPS endpoint, a model or deployment ID, and any required credentials to the hosted launcher. For [local Ollama inference](#local-ollama-inference), start Ollama in local-only mode, make sure the model is installed, then run the local launcher with its tag. [Check the app's health](#4-verify-the-app-on-the-windows-target) and leave it running throughout the test.
+4. **Run a test from the Login Enterprise appliance.** [Import the matching hosted or local C# file](#5-import-the-workload-in-the-login-enterprise-appliance) from `le-scripts\`. Add it to a [single-session Application Test](#6-run-a-one-target-test-from-the-appliance) configured to use the prepared target, then run the test.
+5. **Review results and share feedback.** Open **Results > Application Testing** to review navigation time, the three [response timers](#measurements-and-expectations), and any errors. Tell us which activities and measurements would help in your environment. [Share feedback](FEEDBACK.md)
+
 ## Architecture
 
 The desktop runs one Flask app per selected mode. The same inference client handles hosted and local requests. Mock mode uses a separate canned-response client.
@@ -69,7 +77,7 @@ sequenceDiagram
 
 ### 1. Obtain the prototype on the target desktop
 
-Get the [v0.1.0 research preview](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/tag/v0.1.0). Download the [prototype ZIP](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/download/v0.1.0/ai-knowledge-worker-prototype.zip) and its [SHA-256 checksum](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/download/v0.1.0/ai-knowledge-worker-prototype.zip.sha256). From the download folder, verify the ZIP and extract it.
+Get the [v0.1.1 research preview](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/tag/v0.1.1). Download the [prototype ZIP](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/download/v0.1.1/ai-knowledge-worker-prototype.zip) and its [SHA-256 checksum](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/download/v0.1.1/ai-knowledge-worker-prototype.zip.sha256). From the download folder, verify the ZIP and extract it.
 
 ```powershell
 $archive = 'ai-knowledge-worker-prototype.zip'
