@@ -1,7 +1,14 @@
-reference/
+/reference/
 .env
 .env.*
 !.env.example
+*.key
+*.p12
+*.pfx
+.agents/
+.claude/
+.codex/
+.aws/
 .venv/
 venv/
 __pycache__/

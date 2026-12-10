@@ -1,22 +1,21 @@
-# Feedback for Login VSI
+# Help shape the AI Knowledge Worker workloads
 
-We are exploring whether a repeatable AI Knowledge Worker activity would help you evaluate EUC environments. Feedback on the workload's direction is welcome even if you are only able to review the package.
+Tell us which AI-assisted activities would help you evaluate a Windows desktop or EUC environment. Feedback is welcome after reading the proposal, running the browser demo, or trying the workloads in Login Enterprise. We use this input to decide what future workload experiments should cover.
 
-## The work it represents
+[Share workload feedback in GitHub Issues](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/issues/new/choose). Choose **Workload feedback** for research input or **Technical issue** for a reproducible problem. A few details about the scenario and the decision you are trying to make are enough to start.
 
-- How closely do document summarization and spreadsheet analysis match the AI-assisted work you see in customer desktops?
-- What surrounding actions, pacing or applications would make the sequence more representative?
-- Which activity would you keep, change or add for a second iteration?
+## Activities and configuration
 
-## Configuration and placement
-
-- Can the same prompts and data support useful comparisons between private hosted, external hosted and local inference?
-- Which model, endpoint, prompt or pacing controls should be easy to vary, and which should stay fixed for repeatability?
-- What would make rollout to a pool of test desktops easier in your environment?
+- Do document summarization and spreadsheet analysis resemble the work your users do? What apps, interactions, or pacing would make the sequence more realistic?
+- Which new activity would you try first? Where should its measurement start and finish?
+- Which settings should be easy to vary for your tests, and which should stay fixed for repeatability?
+- How would you provision private hosted, external hosted, or local inference across a pool of desktops? Which setup steps caused friction?
 
 ## Measurements and test design
 
-- Which Login Enterprise timers or session measurements would help you decide if users can sustain the workload at your target density?
-- How would you pair the workload with your conventional baseline? What results would make a comparison credible?
-- Which infrastructure signals should be collected alongside the timers for sizing and capacity decisions?
-- What pattern in latency, errors or resource use would make you change inference placement?
+- Which timers, EUX metrics, and infrastructure counters would help you decide how many users an environment can sustain?
+- How would you pair these activities with your conventional workload? What would make the comparison credible?
+- Which missing capabilities limit your evaluation today? Examples include concurrent sessions, first-token timing, and integration with the applications people already use.
+- What results would change your inference placement, resource allocation, or next test?
+
+Share only material suitable for a public issue. Use approximate environment details and redacted excerpts. For security reports, see [SECURITY.md](SECURITY.md).

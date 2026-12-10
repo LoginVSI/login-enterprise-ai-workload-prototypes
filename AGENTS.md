@@ -1,83 +1,35 @@
-# AGENTS.md
+# Repository instructions
 
-Repository conventions for anyone (human or AI agent) working in this repo. This is a Login
-Enterprise research prototype, not a production codebase — optimize for simplicity and
-reproducibility over architectural sophistication.
+This repository contains an experimental Login Enterprise AI Knowledge Worker prototype. Keep changes focused on reproducible measurement of AI-assisted activity in a Windows test environment. See [README.md](README.md) for setup and [VALIDATION_REPORT.md](VALIDATION_REPORT.md) for verified behavior.
 
-## What this repo is
+## Architecture and constraints
 
-A small Python web app + two Login Enterprise (LE) `.cs` workloads exercising an "AI Knowledge
-Worker" persona (read a document, ask AI to summarize it; read a spreadsheet, ask AI to find
-trends/exceptions) against either a hosted OpenAI-compatible endpoint or a local Ollama instance.
-See `README.md` for the full picture and `reference/` (not distributed) for the originating
-product brief and example script this was modeled on.
+- Use one Flask application for all modes. Hosted and local requests share `OpenAICompatibleClient` in `app/inference.py` and differ by environment configuration in `app/config.py`.
+- Keep the app bound to loopback. Require HTTPS and certificate verification for hosted inference. Use `AI_CA_BUNDLE` for an enterprise CA. Keep local inference on loopback, without proxy use or hosted fallback. Preserve redirect protections.
+- Treat `config.example.json` as an illustration of environment variables. Keep credentials in the launcher's process environment or secure prompt and use `Config.redacted()` for startup logs and health responses. Share only synthetic inputs and redacted diagnostics.
+- Keep mock mode explicit. Render the mock banner and label the canned responses. The shipped hosted and local C# workloads must reject mock mode.
+- Treat UI element IDs and `data-state` values (`idle`, `running`, `done`, `error`) as the automation contract. Update both workloads if the browser contract changes.
+- Keep each C# script self-contained for the Login Enterprise scripting host. The duplicated `RunActivity` helper is intentional. Preserve timer names in both variants (`navigate_home`, `model_cold_start`, `doc_summary_response`, `csv_analysis_response`). Avoid Login Enterprise reserved names.
+- Keep all workload data fictitious. Keep `reference/`, local configs, secrets, logs, results, caches, and tool metadata out of Git and packages.
 
-## Layout
+## Build, test, and package
 
-| Path | Purpose |
-|---|---|
-| `app/` | Flask application: `server.py` (routes), `config.py` (env config), `inference.py` (OpenAI-compatible client + mock client), `data/` (synthetic business content), `templates/` + `static/` (UI). |
-| `le-scripts/` | The two Login Enterprise `.cs` workloads (hosted, local). Self-contained compilation units per LE's constraints — see below. |
-| `scripts/` | PowerShell setup/run/test/package scripts. All are safe to rerun. |
-| `tests/` | Pytest suite, runs entirely against `AI_PROVIDER=mock` — no credentials or network required. |
-| `reference/` | Internal-only source material (product brief PDF, example script). Excluded from `dist/`. |
-
-## Build / test / run
+Use PowerShell from the repository root. The pinned dependencies in `requirements.txt` require Python 3.11 or newer.
 
 ```powershell
-scripts\setup.ps1          # create venv, install pinned deps
-scripts\test.ps1           # pytest, mock mode only
-scripts\run-mock.ps1       # demo/dev server, no credentials needed
-scripts\run-hosted.ps1 -EndpointUrl <url> -Model <name>   # prompts securely for the API key
-scripts\run-local.ps1 -Model <ollama-model>               # requires Ollama already running
-scripts\package.ps1        # builds dist\*.zip + .sha256
+.\scripts\setup.ps1
+.\scripts\test.ps1
+.\scripts\run-mock.ps1
+.\scripts\package.ps1
 ```
 
-## Important constraints
+The application tests use canned responses and in-process HTTP fixtures without reaching any inference service. The packaging script uses a file allowlist. When changing the package, inspect its contents and test a clean extraction. See the [README](README.md) for hosted and local launcher parameters.
 
-- **One shared Flask app, two launch configs.** Hosted and local variants are the *same*
-  `app/` code; only environment variables (`app/config.py`) and port differ. Never fork the app
-  logic per-provider — add a provider branch in `inference.py`/`config.py` instead.
-- **Local must never silently fall back to a hosted model.** `Config` raises if
-  `AI_PROVIDER=local` is given a non-loopback `AI_BASE_URL` — keep that guard if you touch
-  `config.py`.
-- **Mock mode is for demos/tests only.** It must never be reachable from the hosted/local LE
-  scripts and the UI must always render the mock banner when active.
-- **Never log or return the API key.** Use `Config.redacted()` for anything that touches a log
-  line or the `/api/health` response.
-- **TLS verification stays on.** `AI_CA_BUNDLE` lets a tester trust an enterprise CA; nothing in
-  this repo should set `verify=False`.
-- **Stable UI ids are the automation contract.** The LE scripts locate elements by `#id` and by
-  `data-state` on the status elements (`idle|running|done|error`). If you rename/remove an id in
-  `templates/index.html` or change the state machine in `static/app.js`, update both `.cs` scripts.
-- **LE scripts are single self-contained compilation units.** LE's scripting host does not support
-  multi-file projects or shared libraries between scripts, so the `RunActivity` helper is
-  intentionally duplicated between `ai_knowledge_worker_hosted.cs` and
-  `ai_knowledge_worker_local.cs` rather than factored out.
-- **Timer names are reused across both scripts**: `model_cold_start`, `doc_summary_response`,
-  `csv_analysis_response`, plus `navigate_home` via `NavigateAsync`'s `timerName`. None are
-  LE-reserved names (`app_start_time`, `app_stop_time`, `page_load_time`, `login_time`,
-  `logout_time`) — don't introduce a new timer with one of those names.
-- **No real customer/corporate data.** `app/data/` is entirely fictitious (Northwind Fulfillment
-  Co.) — keep it that way if you add more synthetic content.
+## Validate C# changes
 
-## Validation requirements for LE script changes
+Whenever a file under `le-scripts/` changes, use the public [Login Enterprise skills](https://github.com/LoginVSI/loginvsi-skills) in this order.
 
-Use the installed skills, in order, whenever `le-scripts/*.cs` changes:
-1. `login-enterprise-validate-script` — requires a local ScriptEditor deployment
-   (`C:\Program Files\Login VSI\ScriptEditor`). If it isn't installed on your machine, say so
-   explicitly rather than claiming a script is clean; apply the lexical checks in
-   `references/validation-rules.md` by hand as a pre-check only.
-2. `login-enterprise-run-script` — requires the real standalone engine; same disclosure rule
-   applies if unavailable.
+1. Use `login-enterprise-validate-script` with an installed Login Enterprise Script Editor to validate the script with Roslyn. If it is unavailable, report that gap and use lexical checks only as a pre-check.
+2. Use `login-enterprise-run-script` with the standalone Engine and a controlled inference fixture. Check native timer output, provider guards, failure events, and browser cleanup. If the Engine is unavailable, report which checks remain pending.
 
-See `VALIDATION_REPORT.md` (generated at package time) for what was actually validated on this
-machine versus what still needs a stakeholder with a full ScriptEditor/Engine deployment.
-
-## Python conventions
-
-- Python 3.10+, pinned dependencies in `requirements.txt`.
-- Environment-variable configuration only (`app/config.py`) — no secrets in source or in
-  `config.example.json` (that file is illustrative, never a real config).
-- Keep `app/inference.py` provider-agnostic: hosted and local must go through the same
-  `OpenAICompatibleClient` code path.
+Record which tools and versions ran and which scenarios were exercised. Keep fixture results separate from real inference measurements.

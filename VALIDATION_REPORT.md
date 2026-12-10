@@ -1,12 +1,12 @@
 # Validation report
 
-Independent review, December 9, 2026. The prototype is suitable for isolated experimental stakeholder testing and product-direction feedback.
+This report records the December 9, 2026 independent validation of the two Login Enterprise research workloads. The execution results are from controlled fixtures in an isolated Windows session.
 
 ## Environment and validator
 
-- Windows 11 build 26300, Python 3.15.0 (ARM64), and installed .NET SDKs 8.0.428 and 9.0.321.
-- Login Enterprise Script Editor and standalone Engine file version 6.9.4.0. The Engine logged product version 6.9.4+435ea28a46cb06407faeab0b841b48c7f9cf0345. The Script Editor shipped Roslyn assembly version 4.7.0.0.
-- Upstream Login Enterprise skills checkout commit 7f38c0ca6e9a123e676bbfd2aebc1549e2c391f3. Validation used the installed validator with the explicit 6.9.4 Editor directory. Engine execution used the skills runner with its validation gate enabled.
+- Windows 11 on ARM64 with Python 3.15.0.
+- Login Enterprise Script Editor and standalone Engine 6.9.4 (file version 6.9.4.0), with Roslyn 4.7.0.0 in the Editor.
+- The validator used the 6.9.4 Script Editor. Standalone execution used the runner's validation gate. Both tools were from the [Login Enterprise skills](https://github.com/LoginVSI/loginvsi-skills).
 - Bundled positive test measured-notepad.cs compiled with zero findings and exit 0. Bundled negative test _selftest-bad.cs compiled, returned exit 1, and produced exactly SpacelessNameDiagnostic, StartTimerDiagnostic and StopTimerDiagnostic.
 - The final hosted and local .cs files each compiled with zero findings and exit 0. The workload helper takes a dynamic timer name, so runtime evidence covers cancellation and pairing on the tested paths.
 - The upstream Notepad smoke test returned Ended, runner exit 0, Engine exit 1, and a native type_body measurement of 7,365 ms.
@@ -27,9 +27,9 @@ Standalone runs used Edge in the authorized Windows test session. The table repo
 | Unchanged hosted script, loopback HTTPS stand-in | 63 | 247 | 248 | 206 |
 | Unchanged local script, loopback HTTP stand-in | 53 | 130 | 239 | 198 |
 
-The mock runs used temporary, explicitly labeled copies that changed the expected provider to mock. The shipped workloads retain their own provider guards. The different fixture delays exercise fast completion and ordinary waiting, so the values have no comparative performance meaning.
+The six canned-response runs used temporary copies configured to accept the mock provider. The final two runs used the shipped scripts with their original provider guards and controlled endpoints. The timing differences show how the automation handled fast and delayed responses. Use these numbers as execution evidence only.
 
-For the unchanged scripts, the two stand-ins checked the expected model and authorization headers and each received three chat-completion requests. The hosted stand-in did not use Ollama. A self-signed certificate was rejected without a trust bundle and accepted with AI_CA_BUNDLE configured. The local stand-in used loopback HTTP. Network-free regression tests verify that the local client rejects redirects, bypasses environment proxies, and makes one attempt on timeout. Actual inference placement requires the Ollama and network checks in README.md.
+For the unchanged scripts, the two stand-ins checked the expected model and authorization headers and each received three chat-completion requests. The hosted stand-in used HTTPS. A self-signed certificate was rejected without a trust bundle and accepted with `AI_CA_BUNDLE` configured. The local stand-in used loopback HTTP. Network-free regression tests cover local redirect rejection, proxy bypass, and the single attempt on timeout.
 
 ### Failure paths and cleanup
 
@@ -39,10 +39,10 @@ For the unchanged scripts, the two stand-ins checked the expected model and auth
 - A delayed document response with the terminal wait shortened to 3 seconds for the test produced the same cancel/event/cleanup sequence. The Engine logged the 3,000 ms timeout, returned EndedWithErrors and exported only prior measurements, including the 571 ms warm-up.
 - The timer starts before the click on an enabled, idle activity. The script requires a positively observed done state after the click. The immediate fixture completed successfully without requiring the Engine to observe a transient running state.
 
-Engine log messages captured from stdout and the native results CSVs were inspected directly. This standalone run did not leave separate log files at the paths printed on stdout, including after a rerun with an explicit temporary log directory. The standalone runner reported EndedWithErrors for the negative cases even though the Engine also printed its generic end marker. The response timers include browser, application and Engine detection overhead.
+Validation examined the Engine's stdout and native results CSVs. Separate Engine log files were unavailable. The runner reported `EndedWithErrors` for the negative cases despite the Engine's generic end marker.
 
 ## Distribution and remaining experiments
 
-The archive uses an explicit list of 25 partner files. A clean extraction reproduced setup, all 31 tests and healthy loopback startup for all three packaged launchers. The mock launcher also returned a labeled canned response. Internal references, test fixtures and logs, credentials, repository tooling, caches and Login Enterprise binaries stay outside the partner ZIP.
+The independent review verified setup, all 31 tests, and loopback startup of all three launchers from a clean package extraction. Mock mode returned a labeled canned response. The public-readiness pass reran all 31 application tests. Both C# scripts and their UI IDs and state transitions were kept intact. The ZIP ships prototype source, the two workload scripts, application tests, and user documentation.
 
-Partner testing still needs appliance import and scheduled execution, interoperability and authentication against the intended hosted services, actual Ollama execution and configuration verification, and representative EUC, sizing and concurrency measurements. No real credentials or inference services were used for this review. The package contains the browser prototype and its workload scripts. Nutanix’s existing Knowledge Worker workload supplies the conventional baseline.
+Real-environment validation covers appliance import and test execution, interoperability and authentication against the selected hosted service, Ollama model execution and placement, and representative EUC and concurrency measurements. The independent review used test credentials and controlled endpoints. Follow [README.md](README.md) for setup and [TESTING.md](TESTING.md) for experiment design.

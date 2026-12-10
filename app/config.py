@@ -2,7 +2,7 @@
 
 Reads configuration from environment variables only - no secrets are ever hardcoded here.
 Supports three providers:
-  - "hosted": any OpenAI-compatible endpoint (Nutanix Enterprise AI, other private/external hosting).
+  - "hosted": an OpenAI-compatible HTTPS endpoint on private or external infrastructure.
   - "local": Ollama's OpenAI-compatible endpoint, running on the same desktop/VM. Refuses
              non-loopback URLs. Configure the Ollama server itself for local-only inference.
   - "mock":  canned responses for demos and automated tests. Never used by the LE scripts.

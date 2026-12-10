@@ -1,4 +1,4 @@
-# Build the partner ZIP from an explicit file list and write its SHA-256 checksum.
+# Build the distribution ZIP from an explicit file list and write its SHA-256 checksum.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = Split-Path -Parent $PSScriptRoot
@@ -8,7 +8,8 @@ $zipPath = Join-Path $dist $name
 $pending = Join-Path $dist ([IO.Path]::GetRandomFileName())
 
 $files = @(
-    'README.md', 'TESTING.md', 'FEEDBACK.md', 'VALIDATION_REPORT.md',
+    'README.md', 'TESTING.md', 'FEEDBACK.md', 'VALIDATION_REPORT.md', 'SECURITY.md',
+    'LICENSE', 'NOTICE',
     'requirements.txt', 'config.example.json',
     'app/__init__.py', 'app/config.py', 'app/inference.py', 'app/server.py',
     'app/data/operations_report.md', 'app/data/regional_sales.csv',

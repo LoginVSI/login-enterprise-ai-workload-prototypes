@@ -1,20 +1,22 @@
-# Stakeholder testing guide
+# Testing AI-assisted work in Login Enterprise
 
-Start with one Windows target. Use the same desktop image, Edge and Login Enterprise versions, test duration and pacing across runs. Record which provider, model, endpoint placement, source data and prompt revisions each run uses. The baseline comes from your existing Knowledge Worker workload.
+Start with the one-target run in [README.md](README.md). Define what decision the experiment should inform, such as whether local inference leaves enough desktop resources for other work or how many sessions can share a hosted endpoint at an acceptable response time.
 
-## Experiments
+## Build a repeatable comparison
 
-1. **Conventional Knowledge Worker baseline.** Run your regular workload without AI. Record login and session behavior, representative application timing and EUX where available, failure rate, and infrastructure use.
-2. **AI-enabled activity.** Add the research workload to the same test schedule. Keep the desktop image, user count, timing and conventional workload steady. Compare shared session and platform metrics with the baseline. To compare task duration directly, script equivalent non-AI document and spreadsheet tasks using the same sources and explicit start and finish points.
-3. **Private versus external hosted inference.** Run the hosted workload twice, changing the endpoint placement. Match model and generation settings where possible. Record differences in model, quantization, output length, endpoint capacity and network path. Keep test windows and request pacing comparable.
-4. **Local inference.** Follow the local-only steps in README.md. Record the Ollama build, model digest, and CPU/GPU split reported by Ollama. Compare desktop resource use and responsiveness with hosted placement. Record where compute moved across the VM and inference tiers.
-5. **Repeat and scale.** Repeat each scenario at the same load first. Track successful and failed activities and report distributions with sample counts. Increase concurrency across isolated desktops in stages. Compare steady-state resource use, response times, failure rates and where contention first appears. Shared-host multi-session operation requires additional configuration and validation.
+1. **Measure your conventional baseline.** Run an existing Knowledge Worker workload without AI. Capture conventional application timers, session metrics and EUX where available, test failures, and infrastructure utilization.
+2. **Add the AI activity.** Keep the desktop image, accounts, user count, test duration, scheduling, and conventional actions comparable. Compare shared application and infrastructure metrics with the baseline. For direct task-duration comparisons, define equivalent manual tasks with the same inputs and explicit start and finish points. The prototype stops once the response is rendered, so account for any human review or editing separately.
+3. **Change one placement at a time.** Compare private and external hosting using the same model and generation settings when possible. For local Ollama, verify placement as described in [README.md](README.md#local-ollama-inference). Record the model tag or digest, inference runtime, quantization, CPU/GPU placement, and resource allocation. Hosted and local comparisons include any differences you could not control.
+4. **Repeat at fixed load, then scale.** Repeat each scenario in comparable time windows. Increase concurrency in stages across isolated desktops. Record ramp and steady-state periods, request pacing, and errors. Reusing a desktop across sessions can share a loopback listener or inference resources. Verify that setup separately before drawing per-session density conclusions.
 
-## Read the measurements together
+Keep a run record covering workload version, Windows image, Edge and Login Enterprise versions, endpoint placement, prompt and source versions, model settings, output lengths where available, session count, and any other activity on shared resources.
 
-- Align Login Enterprise result timestamps with infrastructure monitoring. Use the same clock and sampling interval across the desktop, hypervisor, network and inference tiers.
-- Compare response timers with desktop CPU and memory, GPU utilization and memory, network latency and throughput, and endpoint queue depth where available. Track the resources consumed per desktop and across the shared infrastructure as user count changes.
-- Compare application responsiveness and EUX where available alongside the prototype timers. The custom timers include the request and the UI response detection. App-level timing covers the server-side call.
-- Record first-call and warm runs separately. A model can already be resident when model_cold_start is recorded. Capturing a cold-model result requires independently establishing the model's starting state.
-- Count timeouts and errors alongside latency percentiles from successful requests. An earlier step can have a valid timer even when the overall workload fails. Mock results demonstrate control flow only.
-- Use this experiment to assess workflow behavior, repeatability and infrastructure consumption. The prototype has no measure of model intelligence or response quality.
+## Interpret the results
+
+- Align Login Enterprise timestamps with desktop, hypervisor, network, and inference monitoring. Look at CPU and memory on each tier, GPU use and memory, network latency, and endpoint queue depth where available.
+- Record first-request and subsequent measurements separately. Before calling a result cold, verify whether the model was unloaded and document any caches or other clients that could affect the starting state.
+- Report sample counts and the distribution of successful durations. Include error and timeout rates with latency percentiles. A failed run can still contain timers for earlier successful activities.
+- Look for the point at which added sessions raise latency, increase errors, or reduce EUX. Relate that point to contention and resource use before drawing sizing conclusions.
+- Use mock or controlled fixture runs to diagnose automation and measurement behavior. Use real inference runs to assess AI-enabled work.
+
+Share test methods and redacted observations through [FEEDBACK.md](FEEDBACK.md).

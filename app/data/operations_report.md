@@ -1,7 +1,7 @@
-# Northwind Fulfillment Co. — Q3 2026 Operations Review
+# Northwind Fulfillment Co. Q3 2026 Operations Review
 
-*Internal operations summary. All company names, figures, and events in this document are
-fictitious and created for Login Enterprise workload testing purposes only.*
+*Synthetic operations report for Login Enterprise workload testing. The companies, figures,
+and events are fictitious.*
 
 ## Overview
 
