@@ -20,7 +20,7 @@ The script first sends a short warm-up request. It then asks for a summary of a 
 
 ## Quick start in 5 steps
 
-1. **Get the preview.** Download the [v0.1.2 research preview](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/tag/v0.1.2) and [verify and extract the ZIP](#1-obtain-the-prototype-on-the-target-desktop) on the Windows desktop or VM that will run the test session.
+1. **Get the preview.** Download the [v0.1.3 research preview](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/tag/v0.1.3) and [verify and extract the ZIP](#1-obtain-the-prototype-on-the-target-desktop) on the Windows desktop or VM that will run the test session.
 2. **Run the launcher.** Open Windows PowerShell 5.1 or PowerShell 7 in the extracted folder and run `.\start.ps1`. The launcher checks for Python 3.11 or newer, Microsoft Edge, and other prerequisites. If needed, it offers to install the pinned packages from your configured Python package index.
 3. **Choose a mode.** [Hosted inference](#hosted-inference) is recommended for Login Enterprise testing and needs an OpenAI-compatible HTTPS endpoint. The mock demo uses canned responses and needs neither an endpoint nor Ollama. [Local Ollama inference](#local-ollama-inference) is optional and uses a model installed on the target. Keep the app running while you test.
 4. **Import the workload in the appliance.** For hosted or local mode, the launcher displays the exact C# path. [Import that file](#5-import-the-workload-in-the-login-enterprise-appliance) and add it to a test configured for the Windows target. Use mock mode to explore the browser app without an appliance run.
@@ -77,7 +77,7 @@ sequenceDiagram
 
 ### 1. Obtain the prototype on the target desktop
 
-Download the [prototype ZIP](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/download/v0.1.2/ai-knowledge-worker-prototype.zip) and its [SHA-256 checksum](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/download/v0.1.2/ai-knowledge-worker-prototype.zip.sha256). From the download folder, verify the ZIP and extract it.
+Download the [prototype ZIP](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/download/v0.1.3/ai-knowledge-worker-prototype.zip) and its [SHA-256 checksum](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/download/v0.1.3/ai-knowledge-worker-prototype.zip.sha256). From the download folder, verify the ZIP and extract it.
 
 ```powershell
 $archive = 'ai-knowledge-worker-prototype.zip'
@@ -211,6 +211,8 @@ Use option **4** in `start.ps1` for an environment check. For automation, select
 Exit code **0** means no blockers or warnings, **1** means a check failed, and **2** means warnings without a failed check. An existing healthy app occupies the port and blocks a second launch. Local preflight lists models through the loopback Ollama API. Confirm cloud features are disabled separately.
 
 Preflight distinguishes environment prerequisites, installed dependencies, and app health. Inference is a separate check. If you want to make a real request, use **Test Connection** in hosted mode or **Warm Up Model** in local mode. These requests may incur charges or warm the model. Verify Login Enterprise execution from the appliance. The JSON output includes versions, statuses, and remediation and omits keys, endpoint addresses, model IDs, machine names, and local paths. Diagnostics stay on your machine unless you share them.
+
+Architecture in the JSON report describes the Windows machine. If Windows does not provide a recognized value, preflight reports `Unknown` and continues its checks.
 
 The interactive launcher can save one set of non-sensitive settings in `config.local.json`. It can reuse the selected mode's URL, model, timeout, and CA bundle path. Only save values you intend to keep on the target. The file is ignored by Git and omitted from the ZIP. Hosted keys continue to come from `AI_API_KEY` or the secure prompt.
 

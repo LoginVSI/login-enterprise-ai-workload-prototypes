@@ -2,6 +2,18 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $preflight = Join-Path $root 'scripts/preflight.ps1'
+. (Join-Path $root 'scripts/onboarding.ps1')
+
+if ($PSVersionTable.PSEdition -eq 'Desktop' -and (Get-Module -ListAvailable PSReadLine)) {
+    Import-Module PSReadLine
+}
+if ((Get-WindowsArchitecture { 'ARM64' }) -cne 'Arm64' -or
+    (Get-WindowsArchitecture { 'AMD64' }) -cne 'X64' -or
+    (Get-WindowsArchitecture { $null }) -cne 'Unknown' -or
+    (Get-WindowsArchitecture { 'unrecognized' }) -cne 'Unknown' -or
+    (Get-WindowsArchitecture { throw 'Test-only unavailable metadata' }) -cne 'Unknown') {
+    throw 'Architecture detection did not normalize a machine value or safely handle unavailable metadata.'
+}
 
 function Assert-Check {
     param($Report, [string]$Id, [string]$Expected)
@@ -13,6 +25,7 @@ $mock = & $preflight -Mode mock -AsObject
 Assert-Check $mock dependencies PASS
 Assert-Check $mock ollama_server 'NOT APPLICABLE'
 if ($mock.exitCode -eq 1) { throw 'Mock preflight reported a blocker.' }
+if ($mock.architecture -cne (Get-WindowsArchitecture)) { throw 'Unexpected architecture in preflight output.' }
 
 $secret = 'fixture-password'
 $bad = & $preflight -Mode hosted -EndpointUrl "https://user:${secret}@internal.example/v1" -Model 'private-model' -AsObject

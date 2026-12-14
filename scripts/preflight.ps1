@@ -20,11 +20,13 @@ function Add-Check {
     $checks.Add([pscustomobject]@{ id = $Id; status = $Status; message = $Message })
 }
 
-$isWindowsHost = [Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
+$os = try { [Environment]::OSVersion } catch { $null }
+$psVersion = $PSVersionTable['PSVersion']
+$isWindowsHost = $os -and $os.Platform -eq [PlatformID]::Win32NT
 if ($isWindowsHost) { Add-Check windows PASS 'Windows detected.' }
 else { Add-Check windows FAIL 'Run on the Windows test desktop or VM.' }
 
-if ($PSVersionTable.PSVersion -ge [version]'5.1') {
+if ($psVersion -ge [version]'5.1') {
     Add-Check powershell PASS 'PowerShell 5.1 or later detected.'
 }
 else { Add-Check powershell FAIL 'Use Windows PowerShell 5.1 or PowerShell 7 on Windows.' }
@@ -193,11 +195,11 @@ if (@($checks | Where-Object status -eq 'FAIL').Count) { $exitCode = 1 }
 elseif (@($checks | Where-Object status -eq 'WARNING').Count) { $exitCode = 2 }
 $result = [pscustomobject]@{
     prototypeVersion = $prototypeVersion
-    windowsVersion = [Environment]::OSVersion.Version.ToString()
-    architecture = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
-    powershellVersion = $PSVersionTable.PSVersion.ToString()
-    pythonVersion = if ($pythonVersion) { $pythonVersion.ToString() } else { $null }
-    virtualPythonVersion = if ($venvVersion) { $venvVersion.ToString() } else { $null }
+    windowsVersion = if ($os -and $os.Version) { [string]$os.Version } else { $null }
+    architecture = if ($isWindowsHost) { Get-WindowsArchitecture } else { 'Unknown' }
+    powershellVersion = if ($psVersion) { [string]$psVersion } else { $null }
+    pythonVersion = if ($pythonVersion) { [string]$pythonVersion } else { $null }
+    virtualPythonVersion = if ($venvVersion) { [string]$venvVersion } else { $null }
     mode = $Mode
     port = $port
     readiness = $readiness

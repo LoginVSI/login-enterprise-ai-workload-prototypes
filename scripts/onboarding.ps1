@@ -1,7 +1,26 @@
 # Shared, read-only probes used by setup and preflight.
-$prototypeVersion = '0.1.2'
+$prototypeVersion = '0.1.3'
 $minimumPython = [version]'3.11'
 $prototypePorts = @{ hosted = 5001; mock = 5000; local = 5002 }
+
+function Get-WindowsArchitecture {
+    param([scriptblock]$ReadMachineArchitecture = {
+        [Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE', 'Machine')
+    })
+
+    # PSReadLine 2.0 can shadow RuntimeInformation in Windows PowerShell 5.1.
+    # Machine scope also avoids labeling Windows with an emulated process architecture.
+    try { $architecture = & $ReadMachineArchitecture }
+    catch { return 'Unknown' }
+    switch ($architecture) {
+        ARM64 { return 'Arm64' }
+        AMD64 { return 'X64' }
+        x86 { return 'X86' }
+        ARM { return 'Arm' }
+        default { return 'Unknown' }
+    }
+}
+
 function Invoke-PythonProbe {
     param([string]$Python, [string]$Arguments, [string]$Root, [hashtable]$Environment = @{})
 

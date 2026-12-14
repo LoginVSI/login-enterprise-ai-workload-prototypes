@@ -1,6 +1,16 @@
 # Validation report
 
-This report records the December 9, 2026 independent validation of the two Login Enterprise research workloads. The execution results are from controlled fixtures in an isolated Windows session.
+This report records the independent Login Enterprise workload validation and later onboarding checks. Inference tests used controlled fixtures.
+
+## v0.1.3 preflight compatibility
+
+Reproduced the v0.1.2 failure from the published ZIP in an interactive Windows PowerShell 5.1 console on Windows 11 ARM64. PSReadLine 2.0 supplied a type named `RuntimeInformation` without the `OSArchitecture` property. The report tried to call `ToString()` on the missing value and stopped with `InvokeMethodOnNull`. [Upstream report](https://github.com/openai/codex/issues/20782)
+
+Preflight now reads the Windows machine architecture. It reported `Arm64` in the interactive console and from an emulated x86 PowerShell process on the same machine. Regression tests covered `AMD64` mapping to `X64`, missing and unrecognized values, and a failed metadata read. The onboarding tests passed in Windows PowerShell 5.1 and PowerShell 7, and all 31 application tests passed.
+
+From a fresh ZIP extraction, the interactive 5.1 console reported the missing virtual environment and offered setup through `start.ps1`. Setup installed the pinned dependencies, and the launcher opened Edge after the mock app became healthy. A separate Edge profile verified the warm-up, document summary, and spreadsheet analysis buttons and their labeled canned responses. Ctrl+C stopped the app. Repeat setup reused the environment, and mock preflight returned exit code 0.
+
+Native Windows x64, real inference, and Login Enterprise appliance execution were outside this compatibility check.
 
 ## v0.1.2 onboarding verification
 
