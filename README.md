@@ -20,11 +20,11 @@ The script first sends a short warm-up request. It then asks for a summary of a 
 
 ## Quick start in 5 steps
 
-1. **Get the preview.** Download the ZIP and checksum from the [v0.1.1 research preview](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/tag/v0.1.1). [Verify and extract the ZIP](#1-obtain-the-prototype-on-the-target-desktop) on the Windows desktop or VM where the Login Enterprise test session will run.
-2. **Install dependencies on the Windows target.** Make sure Microsoft Edge and PowerShell are available and Python 3.11 or newer is on PATH. Open PowerShell in the extracted folder and run `.\scripts\setup.ps1`. Setup needs access to PyPI or your configured package mirror.
-3. **Start the app on that same target.** For [hosted inference](#hosted-inference), provide an OpenAI-compatible HTTPS endpoint, a model or deployment ID, and any required credentials to the hosted launcher. For [local Ollama inference](#local-ollama-inference), start Ollama in local-only mode, make sure the model is installed, then run the local launcher with its tag. [Check the app's health](#4-verify-the-app-on-the-windows-target) and leave it running throughout the test.
-4. **Run a test from the Login Enterprise appliance.** [Import the matching hosted or local C# file](#5-import-the-workload-in-the-login-enterprise-appliance) from `le-scripts\`. Add it to a [single-session Application Test](#6-run-a-one-target-test-from-the-appliance) configured to use the prepared target, then run the test.
-5. **Review results and share feedback.** Open **Results > Application Testing** to review navigation time, the three [response timers](#measurements-and-expectations), and any errors. Tell us which activities and measurements would help in your environment. [Share feedback](FEEDBACK.md)
+1. **Get the preview.** Download the [v0.1.2 research preview](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/tag/v0.1.2) and [verify and extract the ZIP](#1-obtain-the-prototype-on-the-target-desktop) on the Windows desktop or VM that will run the test session.
+2. **Run the launcher.** Open Windows PowerShell 5.1 or PowerShell 7 in the extracted folder and run `.\start.ps1`. The launcher checks for Python 3.11 or newer, Microsoft Edge, and other prerequisites. If needed, it offers to install the pinned packages from your configured Python package index.
+3. **Choose a mode.** [Hosted inference](#hosted-inference) is recommended for Login Enterprise testing and needs an OpenAI-compatible HTTPS endpoint. The mock demo uses canned responses and needs neither an endpoint nor Ollama. [Local Ollama inference](#local-ollama-inference) is optional and uses a model installed on the target. Keep the app running while you test.
+4. **Import the workload in the appliance.** For hosted or local mode, the launcher displays the exact C# path. [Import that file](#5-import-the-workload-in-the-login-enterprise-appliance) and add it to a test configured for the Windows target. Use mock mode to explore the browser app without an appliance run.
+5. **Run the test and share feedback.** Start a [single-session Application Test](#6-run-a-one-target-test-from-the-appliance) and review its timers and events. Tell us which activities and measurements would help in your environment. [Share feedback](FEEDBACK.md)
 
 ## Architecture
 
@@ -73,11 +73,11 @@ sequenceDiagram
     Note over LE,UI: Engine closes Edge when the workload exits
 ```
 
-## Quick start on Windows
+## Manual setup on Windows
 
 ### 1. Obtain the prototype on the target desktop
 
-Get the [v0.1.1 research preview](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/tag/v0.1.1). Download the [prototype ZIP](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/download/v0.1.1/ai-knowledge-worker-prototype.zip) and its [SHA-256 checksum](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/download/v0.1.1/ai-knowledge-worker-prototype.zip.sha256). From the download folder, verify the ZIP and extract it.
+Download the [prototype ZIP](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/download/v0.1.2/ai-knowledge-worker-prototype.zip) and its [SHA-256 checksum](https://github.com/LoginVSI/login-enterprise-ai-workload-prototypes/releases/download/v0.1.2/ai-knowledge-worker-prototype.zip.sha256). From the download folder, verify the ZIP and extract it.
 
 ```powershell
 $archive = 'ai-knowledge-worker-prototype.zip'
@@ -96,18 +96,20 @@ Set-Location .\login-enterprise-ai-workload-prototypes
 
 ### 2. Prepare the Windows target and install dependencies
 
-Use an isolated Windows desktop or VM with Microsoft Edge, PowerShell, and Python 3.11 or newer available as `python` on PATH. Use a configured Login Enterprise environment that can launch a test session on this target. The Script Editor is useful for standalone validation. See the [validation report](VALIDATION_REPORT.md) for versions exercised.
+Use an isolated Windows desktop or VM with Microsoft Edge, Windows PowerShell 5.1 or PowerShell 7, and Python 3.11 or newer available as `python` on PATH. Use a Python build appropriate for the Windows target and a package index with compatible wheels. See the [validation report](VALIDATION_REPORT.md) for the Windows and Python versions tested. For appliance runs, configure Login Enterprise to launch a session on this target. The Script Editor is useful for standalone validation.
 
-Run the following in the prototype root. Setup creates `.venv\`, installs the pinned dependencies from PyPI or your configured package mirror, and checks dependency consistency. Use your normal PowerShell script execution policy.
+Run the following from the extracted folder. Setup creates `.venv\`, installs the pinned dependencies from PyPI or your configured package mirror, and checks dependency consistency. Repeated setup uses the existing environment if its packages already pass the checks.
 
 ```powershell
 python --version
 .\scripts\setup.ps1
 ```
 
+The scripts locate their files relative to the extraction folder. You can also invoke one by its full path, including from a different working directory.
+
 ### 3. Configure and start one mode on the Windows target
 
-Follow [Hosted inference](#hosted-inference) or [Local Ollama inference](#local-ollama-inference) for a Login Enterprise run. Keep the app launcher open while testing. The browser and Engine use the target's own loopback address. Starting the app on the appliance, on the Launcher host, or on a different desktop will not make it available to the test session.
+Follow [Hosted inference](#hosted-inference) or [Local Ollama inference](#local-ollama-inference) for a Login Enterprise run. Hosted mode uses your HTTPS endpoint directly and does not require Ollama. Keep the app launcher open while testing. The browser and Engine reach the app over loopback on the Windows test target.
 
 To explore without an inference endpoint, start mock mode. Open `http://127.0.0.1:5000` in Edge, check the mock banner, and try the activities. For automated application verification, run the network-free suite.
 
@@ -145,7 +147,7 @@ Under **Results > Application Testing**, open the completed run and inspect the 
 
 ### Shutdown
 
-Let the test finish or stop it from the appliance before stopping the app. Press **Ctrl+C** in the PowerShell window running the app. For local runs, stop Ollama in its own console if you started it for the experiment. The workload closes the browser at the end of execution.
+Let the test finish or stop it from the appliance before stopping the app. Press **Ctrl+C** in the PowerShell window running the app. For local runs, stop Ollama in its own console if you started it for the experiment. The workload closes the browser it controls at the end of execution.
 
 ## Hosted inference
 
@@ -186,13 +188,31 @@ The default inference URL is `http://localhost:11434/v1`. Use `-EndpointUrl` if 
 
 | Symptom | Check |
 |---|---|
-| Setup cannot find Python or install dependencies | Verify `python --version` and access to the configured package index. Run setup from the extracted package or checkout. |
+| PowerShell blocks a downloaded script | Verify the ZIP checksum, extract all files to a writable folder, and use `Get-ExecutionPolicy -List` to see which policy applies. Downloaded files can retain a Windows internet-zone marker after extraction. Follow your organization's approved process for running downloaded scripts. [PowerShell execution policies](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies) |
+| Python is missing or opens the Microsoft Store | Check `python --version` and `Get-Command python`. Install an approved Python 3.11+ build, then use a fresh PowerShell window with that installation on PATH. [Python for Windows](https://www.python.org/downloads/windows/) |
+| Setup was interrupted or the virtual environment is broken | Rerun `.\scripts\setup.ps1`. If the environment cannot start, use `.\scripts\setup.ps1 -Repair` to rename the broken folder and recreate it. A failed package download usually needs only a normal rerun once the package index is reachable. |
 | Health check fails or the Engine rejects the page | Check the app console, confirm Edge is on the Windows target, and verify the launcher, port, and provider. Stop any conflicting listener. The scripts use fixed ports. |
 | Hosted connection or inference fails | Check the HTTPS base URL, model identifier, key, certificate chain, and any required proxy or trust bundle. A passed connection probe still leaves the workload's request fields to verify. |
 | Local inference fails | Confirm Ollama is running on loopback, the model tag appears in `ollama list`, and the desktop has enough memory. |
 | Requests time out | Review the app console and inference service logs for errors or queueing. The launchers accept a whole-number `-TimeoutSeconds` from 1 through 120 and default to 60 for hosted and 120 for local. The C# scripts wait up to 150 seconds for a terminal UI state after clicking. |
 
 The launchers set the environment variables listed in [config.example.json](config.example.json). That file documents the settings. The app reads its process environment.
+
+### Preflight and shareable diagnostics
+
+Use option **4** in `start.ps1` for an environment check. For automation, select a mode directly and add `-Json` to capture a sanitized report. These commands do not send inference requests.
+
+```powershell
+.\scripts\preflight.ps1 -Mode mock
+.\scripts\preflight.ps1 -Mode hosted -EndpointUrl 'https://inference.example.com/v1' -Model 'your-model-id' -Json
+.\scripts\preflight.ps1 -Mode local -Model 'llama3.2:1b'
+```
+
+Exit code **0** means no blockers or warnings, **1** means a check failed, and **2** means warnings without a failed check. An existing healthy app occupies the port and blocks a second launch. Local preflight lists models through the loopback Ollama API. Confirm cloud features are disabled separately.
+
+Preflight distinguishes environment prerequisites, installed dependencies, and app health. Inference is a separate check. If you want to make a real request, use **Test Connection** in hosted mode or **Warm Up Model** in local mode. These requests may incur charges or warm the model. Verify Login Enterprise execution from the appliance. The JSON output includes versions, statuses, and remediation and omits keys, endpoint addresses, model IDs, machine names, and local paths. Diagnostics stay on your machine unless you share them.
+
+The interactive launcher can save one set of non-sensitive settings in `config.local.json`. It can reuse the selected mode's URL, model, timeout, and CA bundle path. Only save values you intend to keep on the target. The file is ignored by Git and omitted from the ZIP. Hosted keys continue to come from `AI_API_KEY` or the secure prompt.
 
 ## Measurements and expectations
 

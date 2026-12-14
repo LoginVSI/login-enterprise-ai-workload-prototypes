@@ -10,6 +10,7 @@ $pending = Join-Path $dist ([IO.Path]::GetRandomFileName())
 $files = @(
     'README.md', 'TESTING.md', 'FEEDBACK.md', 'VALIDATION_REPORT.md', 'SECURITY.md',
     'LICENSE', 'NOTICE',
+    'start.ps1', 'scripts/onboarding.ps1', 'scripts/preflight.ps1', 'scripts/serve_interactive.py',
     'requirements.txt', 'config.example.json',
     'app/__init__.py', 'app/config.py', 'app/inference.py', 'app/server.py',
     'app/data/operations_report.md', 'app/data/regional_sales.csv',
@@ -17,7 +18,7 @@ $files = @(
     'le-scripts/ai_knowledge_worker_hosted.cs', 'le-scripts/ai_knowledge_worker_local.cs',
     'scripts/setup.ps1', 'scripts/test.ps1', 'scripts/launch-app.ps1',
     'scripts/run-hosted.ps1', 'scripts/run-local.ps1', 'scripts/run-mock.ps1',
-    'tests/test_app.py', 'tests/test_inference.py'
+    'tests/test_app.py', 'tests/test_inference.py', 'tests/test-onboarding.ps1'
 )
 
 New-Item -ItemType Directory -Path $dist -Force | Out-Null

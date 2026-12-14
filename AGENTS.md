@@ -14,16 +14,20 @@ This repository contains an experimental Login Enterprise AI Knowledge Worker pr
 
 ## Build, test, and package
 
-Use PowerShell from the repository root. The pinned dependencies in `requirements.txt` require Python 3.11 or newer.
+Use Windows PowerShell 5.1 or PowerShell 7. The pinned dependencies in `requirements.txt` require Python 3.11 or newer.
 
 ```powershell
+.\scripts\preflight.ps1 -Mode mock
 .\scripts\setup.ps1
 .\scripts\test.ps1
+.\tests\test-onboarding.ps1
 .\scripts\run-mock.ps1
 .\scripts\package.ps1
 ```
 
 The application tests use canned responses and in-process HTTP fixtures without reaching any inference service. The packaging script uses a file allowlist. When changing the package, inspect its contents and test a clean extraction. See the [README](README.md) for hosted and local launcher parameters.
+
+Keep the README, distribution allowlist, and validation evidence in step with implementation changes where applicable. Preserve the interactive and manual entry points, and keep preflight reports free of credentials and private environment details.
 
 ## Validate C# changes
 

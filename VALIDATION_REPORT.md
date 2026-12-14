@@ -2,6 +2,22 @@
 
 This report records the December 9, 2026 independent validation of the two Login Enterprise research workloads. The execution results are from controlled fixtures in an isolated Windows session.
 
+## v0.1.2 onboarding verification
+
+The distribution was tested from a clean extraction on Windows 11 ARM64 with Python 3.15.0, Windows PowerShell 5.1, and PowerShell 7. The extraction path contained spaces, and scripts were invoked from outside the extracted folder. Windows x64 is expected to work with compatible Python wheels and has not been tested in this pass.
+
+- The interactive mock path offered first-time dependency installation and ran without an inference endpoint, API key, or Ollama. Setup also recovered an incomplete virtual environment by moving it aside. A repeat run reused the installed packages.
+- Preflight detected missing and non-working Python, an incomplete virtual environment, invalid hosted settings, and an occupied port. It identified a healthy prototype already using the selected port. Hosted and mock checks skipped Ollama. Local mode reported the missing server and validated the model listing when a loopback stand-in was available.
+- Hosted launch, a PEM trust bundle, and saved settings reuse were verified with a loopback HTTPS fixture. The fixture saw an inference request only after an explicit connection test. A loopback stand-in also verified local launcher startup and an explicit warm-up. Ctrl+C released the app ports in all three modes.
+- An invalid hosted configuration failed at startup with a sanitized message. A simulated stalled app exited with code 1 after the startup deadline.
+- The onboarding smoke checks passed in both PowerShell versions. All 31 application tests passed in the checkout and in a clean package extraction. The C# workloads retain the independent Roslyn and Engine 6.9.4 validation below.
+
+The onboarding pass did not exercise automatic Edge opening, real Ollama or hosted inference, appliance execution, or concurrent sessions.
+
+### Dependency advisories
+
+OSV reported two findings for the pinned packages. Flask's finding concerns cookie caching for apps that use Flask sessions behind a caching proxy. This app serves loopback and does not use Flask sessions. The pytest finding concerns temporary-directory handling on Unix. The prototype and test instructions target Windows. The validated pins were retained. [Flask advisory](https://github.com/pallets/flask/security/advisories/GHSA-68rp-wp8r-4726) · [pytest advisory](https://github.com/advisories/GHSA-6w46-j5rx-g56g)
+
 ## Environment and validator
 
 - Windows 11 on ARM64 with Python 3.15.0.

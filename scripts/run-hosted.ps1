@@ -4,7 +4,9 @@ param(
     [Parameter(Mandatory)] [string]$Model,
     [switch]$NoApiKey,
     [int]$TimeoutSeconds = 60,
-    [string]$CaBundlePath
+    [string]$CaBundlePath,
+    [switch]$Interactive,
+    [string]$EdgePath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -27,7 +29,7 @@ if (-not $NoApiKey) {
 }
 
 if ($CaBundlePath) { $CaBundlePath = (Resolve-Path -LiteralPath $CaBundlePath).Path }
-Start-PrototypeApp -Root (Split-Path -Parent $PSScriptRoot) -Settings @{
+Start-PrototypeApp -Root (Split-Path -Parent $PSScriptRoot) -Interactive:$Interactive -EdgePath $EdgePath -Settings @{
     AI_PROVIDER = 'hosted'
     AI_BASE_URL = $EndpointUrl
     AI_MODEL = $Model
