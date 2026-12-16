@@ -96,7 +96,11 @@ Set-Location .\login-enterprise-ai-workload-prototypes
 
 ### 2. Prepare the Windows target and install dependencies
 
-Use an isolated Windows desktop or VM with Microsoft Edge, Windows PowerShell 5.1 or PowerShell 7, and Python 3.11 or newer available as `python` on PATH. Use a Python build appropriate for the Windows target and a package index with compatible wheels. See the [validation report](VALIDATION_REPORT.md) for the Windows and Python versions tested. For appliance runs, configure Login Enterprise to launch a session on this target. The Script Editor is useful for standalone validation.
+Use an isolated Windows desktop or VM with Microsoft Edge, Windows PowerShell 5.1 or PowerShell 7, and Python 3.11 or newer available as `python` on PATH. Use a Python build appropriate for the Windows target and a package index with compatible wheels. Evaluators are responsible for installing system prerequisites and meeting their organization's security requirements.
+
+The v0.1.3 ZIP passed first-run mock smoke tests in Windows PowerShell 5.1 on ARM64 and native Intel x64 Windows. The x64 run was an independent customer-style check. See the [validation report](VALIDATION_REPORT.md#v013-preflight-compatibility) for the tested versions and scope.
+
+For appliance runs, configure Login Enterprise to launch a session on this target. The Script Editor is useful for standalone validation.
 
 Run the following from the extracted folder. Setup creates `.venv\`, installs the pinned dependencies from PyPI or your configured package mirror, and checks dependency consistency. Repeated setup uses the existing environment if its packages already pass the checks.
 
@@ -188,7 +192,7 @@ The default inference URL is `http://localhost:11434/v1`. Use `-EndpointUrl` if 
 
 | Symptom | Check |
 |---|---|
-| PowerShell blocks a downloaded script | Verify the ZIP checksum, extract all files to a writable folder, and use `Get-ExecutionPolicy -List` to see which policy applies. Downloaded files can retain a Windows internet-zone marker after extraction. Follow your organization's approved process for running downloaded scripts. [PowerShell execution policies](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies) |
+| PowerShell blocks a downloaded script | In the PowerShell session where the script was blocked, run `Get-ExecutionPolicy` to see the effective policy and `Get-ExecutionPolicy -List` to see the settings by scope. Group Policy takes precedence over local settings. Depending on how the ZIP was downloaded and extracted, files may retain an internet-zone marker, which can cause `RemoteSigned` to block unsigned scripts. Verify the ZIP checksum and follow your organization's approved process for running downloaded scripts. [PowerShell execution policies](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-5.1) |
 | Python is missing or opens the Microsoft Store | Check `python --version` and `Get-Command python`. Install an approved Python 3.11+ build, then use a fresh PowerShell window with that installation on PATH. [Python for Windows](https://www.python.org/downloads/windows/) |
 | Setup was interrupted or the virtual environment is broken | Rerun `.\scripts\setup.ps1`. If the environment cannot start, use `.\scripts\setup.ps1 -Repair` to rename the broken folder and recreate it. A failed package download usually needs only a normal rerun once the package index is reachable. |
 | Health check fails or the Engine rejects the page | Check the app console, confirm Edge is on the Windows target, and verify the launcher, port, and provider. Stop any conflicting listener. The scripts use fixed ports. |

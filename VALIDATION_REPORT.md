@@ -4,13 +4,26 @@ This report records the independent Login Enterprise workload validation and lat
 
 ## v0.1.3 preflight compatibility
 
+### Windows ARM64
+
 Reproduced the v0.1.2 failure from the published ZIP in an interactive Windows PowerShell 5.1 console on Windows 11 ARM64. PSReadLine 2.0 supplied a type named `RuntimeInformation` without the `OSArchitecture` property. The report tried to call `ToString()` on the missing value and stopped with `InvokeMethodOnNull`. [Upstream report](https://github.com/openai/codex/issues/20782)
 
 Preflight now reads the Windows machine architecture. It reported `Arm64` in the interactive console and from an emulated x86 PowerShell process on the same machine. Regression tests covered `AMD64` mapping to `X64`, missing and unrecognized values, and a failed metadata read. The onboarding tests passed in Windows PowerShell 5.1 and PowerShell 7, and all 31 application tests passed.
 
 From a fresh ZIP extraction, the interactive 5.1 console reported the missing virtual environment and offered setup through `start.ps1`. Setup installed the pinned dependencies, and the launcher opened Edge after the mock app became healthy. A separate Edge profile verified the warm-up, document summary, and spreadsheet analysis buttons and their labeled canned responses. Ctrl+C stopped the app. Repeat setup reused the environment, and mock preflight returned exit code 0.
 
-Native Windows x64, real inference, and Login Enterprise appliance execution were outside this compatibility check.
+Real inference and Login Enterprise appliance execution were outside this compatibility check.
+
+### Independent native Intel x64 smoke test, December 15, 2026
+
+The evaluator used native Intel x64 Windows build `10.0.26300.0`, Windows PowerShell `5.1.26100.10248`, and Python `3.15.3` x64, installed separately for the current user. The machine initially restricted PowerShell script execution. The evaluator addressed that manually outside the prototype. Execution policy, prerequisite installation, and organizational security requirements remain the evaluator's responsibility.
+
+- Downloaded the published v0.1.3 ZIP, verified its checksum, and extracted it to a path containing spaces. The target had no existing repository checkout or virtual environment.
+- Guided setup installed the dependencies, launched Edge automatically, and started a healthy mock app. All three mock activities returned HTTP 200.
+- Repeat setup reused the healthy environment. Preflight returned exit code 0, the onboarding regression checks passed, and all 31 application tests passed in 3.07 seconds.
+- Shutdown completed with no remaining listener on port 5000.
+
+This run covered mock onboarding and application verification. Real inference and appliance execution were outside its scope.
 
 ## v0.1.2 onboarding verification
 
